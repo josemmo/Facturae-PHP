@@ -56,6 +56,15 @@ $signer->setSigningTime("2017-01-01T12:34:56+02:00");
 
 ---
 
+## Rol del firmante
+De acuerdo con la política de firma del formato FacturaE, el firmante de un factura puede ser el propio emisor (por defecto), el receptor o un tercero.
+La librería permite cambiar este valor de la siguiente forma:
+```php
+$signer->setSignerRole(FacturaeSigner::THIRD_PARTY);
+```
+
+---
+
 ## Identificadores de elementos XML
 Al firmar un documento XML, durante la firma se añaden una serie de identificadores a determinados nodos en forma de atributos (por ejemplo, `<xades:SignedProperties Id="Signature1234-SignedProperties9876" />`).
 Estos identificadores son necesarios para validar la firma e integridad del documento.
