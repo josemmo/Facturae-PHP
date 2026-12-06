@@ -6,7 +6,7 @@ permalink: /propiedades/precision.html
 ---
 
 # Precisión (redondeo)
-Facturae-PHP ofrece dos modos de redondeo (o precisión) de calcular los totales de una factura.
+Facturae-PHP ofrece dos modos de redondeo (o precisión) para calcular los totales de una factura.
 
 Por defecto, el modo de precisión a utilizar es `Facturae::PRECISION_LINE` por compatibilidad con versiones anteriores
 de la librería, aunque se puede cambiar llamando al siguiente método:
