@@ -7,19 +7,21 @@ on:
 jobs:
   test:
     name: Run tests
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-ubuntu
     timeout-minutes: 10
-    continue-on-error: ${{ matrix.experimental || false }}
+    continue-on-error: ${{ matrix.experimental }}
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
+        php-version: ['5.6', '7.0', '7.1', '7.2', '7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+        test-ws: [false]
+        send-coverage: [false]
+        experimental: [false]
         include:
-          - php-version: '8.5'
+          - php-version: '8.6'
             test-ws: true
             send-coverage: true
-          - php-version: '8.6'
-            experimental: true
+            experimental: false
     steps:
       # Download code from repository
       - name: Checkout code
