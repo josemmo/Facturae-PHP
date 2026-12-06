@@ -104,6 +104,45 @@ final class PrecisionTest extends AbstractTest {
 
 
   /**
+   * Test line precision with fractional quantities and discounts
+   */
+  public function testLinePrecisionWithDiscounts() {
+    foreach ([Facturae::SCHEMA_3_2, Facturae::SCHEMA_3_2_1, Facturae::SCHEMA_3_2_2] as $schema) {
+      $fac = $this->getBaseInvoice($schema);
+      $fac->setPrecision(Facturae::PRECISION_LINE);
+      $items = [
+        ['unitPriceWithoutTax'=>849.15, 'quantity'=>3.90, 'discount'=>40],
+        ['unitPriceWithoutTax'=>33.333, 'quantity'=>1.25, 'discount'=>10],
+        ['unitPriceWithoutTax'=>897.40, 'quantity'=>19,   'discount'=>7.5]
+      ];
+      foreach ($items as $i=>$item) {
+        $fac->addItem(new FacturaeItem([
+          "name" => "Línea de producto #$i",
+          "unitPriceWithoutTax" => $item['unitPriceWithoutTax'],
+          "quantity" => $item['quantity'],
+          "discounts" => [
+            ["reason" => "Descuento", "rate" => $item['discount']]
+          ],
+          "taxes" => [
+            Facturae::TAX_IVA => 21
+          ]
+        ]));
+      }
+
+      $invoiceXml = new \SimpleXMLElement($fac->export());
+      $invoiceXml = $invoiceXml->Invoices->Invoice[0];
+      foreach ($invoiceXml->Items->InvoiceLine as $line) {
+        $totalCost = (float) $line->TotalCost;
+        $discountAmount = (float) $line->DiscountsAndRebates->Discount->DiscountAmount;
+        $grossAmount = (float) $line->GrossAmount;
+        $this->assertEqualsWithDelta($totalCost - $discountAmount, $grossAmount, 0.000001,
+          "Gross amount does not match total cost minus discounts in schema $schema");
+      }
+    }
+  }
+
+
+  /**
    * Test invoice precision
    */
   public function testInvoicePrecision() {
