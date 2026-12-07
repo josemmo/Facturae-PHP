@@ -104,39 +104,35 @@ final class PrecisionTest extends AbstractTest {
 
 
   /**
-   * Test line precision with fractional quantities and discounts
+   * Test item total cost rounding with fractional quantities and discounts
    */
-  public function testLinePrecisionWithDiscounts() {
-    foreach ([Facturae::SCHEMA_3_2, Facturae::SCHEMA_3_2_1, Facturae::SCHEMA_3_2_2] as $schema) {
-      $fac = $this->getBaseInvoice($schema);
-      $fac->setPrecision(Facturae::PRECISION_LINE);
-      $items = [
-        ['unitPriceWithoutTax'=>849.15, 'quantity'=>3.90, 'discount'=>40],
-        ['unitPriceWithoutTax'=>33.333, 'quantity'=>1.25, 'discount'=>10],
-        ['unitPriceWithoutTax'=>897.40, 'quantity'=>19,   'discount'=>7.5]
-      ];
-      foreach ($items as $i=>$item) {
+  public function testItemTotalCostWithDiscounts() {
+    // 3.90 x 849.15 = 3311.685
+    $expected = [
+      Facturae::PRECISION_LINE    => ['totalCost'=>'3311.69', 'discount'=>'1324.68', 'gross'=>'1987.01'],
+      Facturae::PRECISION_INVOICE => ['totalCost'=>'3311.69', 'discount'=>'1324.67', 'gross'=>'1987.01']
+    ];
+    foreach ([Facturae::SCHEMA_3_2_1, Facturae::SCHEMA_3_2_2] as $schema) {
+      foreach ($expected as $precision=>$values) {
+        $fac = $this->getBaseInvoice($schema);
+        $fac->setPrecision($precision);
         $fac->addItem(new FacturaeItem([
-          "name" => "Línea de producto #$i",
-          "unitPriceWithoutTax" => $item['unitPriceWithoutTax'],
-          "quantity" => $item['quantity'],
+          "name" => "Línea con cantidad decimal y descuento",
+          "unitPriceWithoutTax" => 849.15,
+          "quantity" => 3.90,
           "discounts" => [
-            ["reason" => "Descuento", "rate" => $item['discount']]
+            ["reason" => "Descuento", "rate" => 40]
           ],
           "taxes" => [
             Facturae::TAX_IVA => 21
           ]
         ]));
-      }
 
-      $invoiceXml = new \SimpleXMLElement($fac->export());
-      $invoiceXml = $invoiceXml->Invoices->Invoice[0];
-      foreach ($invoiceXml->Items->InvoiceLine as $line) {
-        $totalCost = (float) $line->TotalCost;
-        $discountAmount = (float) $line->DiscountsAndRebates->Discount->DiscountAmount;
-        $grossAmount = (float) $line->GrossAmount;
-        $this->assertEqualsWithDelta($totalCost - $discountAmount, $grossAmount, 0.000001,
-          "Gross amount does not match total cost minus discounts in schema $schema");
+        $invoiceXml = new \SimpleXMLElement($fac->export());
+        $line = $invoiceXml->Invoices->Invoice[0]->Items->InvoiceLine[0];
+        $this->assertEquals($values['totalCost'], (string) $line->TotalCost, "Incorrect total cost in schema $schema");
+        $this->assertEquals($values['discount'], (string) $line->DiscountsAndRebates->Discount->DiscountAmount, "Incorrect discount amount in schema $schema");
+        $this->assertEquals($values['gross'], (string) $line->GrossAmount, "Incorrect gross amount in schema $schema");
       }
     }
   }

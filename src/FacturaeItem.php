@@ -138,10 +138,16 @@ class FacturaeItem {
     $unitPriceWithoutTax = $this->unitPriceWithoutTax;
     $totalAmountWithoutTax = $quantity * $unitPriceWithoutTax;
 
-    // NOTE: In line precision mode, round the item's total cost before applying discounts and charges, so that
-    // the exported line adds up (<GrossAmount /> = <TotalCost /> - discounts + charges, all with 2 decimals).
-    // In Schema v3.2 <TotalCost /> has 6 decimals but taxable bases only have 2, hence the taxable base precision.
-    $totalAmountWithoutTax = $fac->pad($totalAmountWithoutTax, 'Tax/TaxableBase', Facturae::PRECISION_LINE);
+    // NOTE: Special case for Schema v3.2
+    // In this schema, an item's total cost (<TotalCost />) has 6 decimals but taxable bases only have 2.
+    // We round the first property when using line precision mode to prevent the pair from having different values.
+    // In other schemas <TotalCost /> already has 2 decimals, but discounts and charges must also be calculated over
+    // the rounded value, so that <GrossAmount /> = <TotalCost /> - discounts + charges.
+    if ($fac->getSchemaVersion() === Facturae::SCHEMA_3_2) {
+      $totalAmountWithoutTax = $fac->pad($totalAmountWithoutTax, 'Tax/TaxableBase', Facturae::PRECISION_LINE);
+    } else {
+      $totalAmountWithoutTax = $fac->pad($totalAmountWithoutTax, 'Item/TotalCost', Facturae::PRECISION_LINE);
+    }
 
     // Process charges and discounts
     $grossAmount = $totalAmountWithoutTax;
