@@ -15,18 +15,20 @@ final class PrecisionTest extends AbstractTest {
 
     // Add items
     $items = [
-      ['unitPriceWithoutTax'=>16.90, 'quantity'=>3.40,  'tax'=>10],
-      ['unitPriceWithoutTax'=>5.90,  'quantity'=>1.20,  'tax'=>10],
-      ['unitPriceWithoutTax'=>8.90,  'quantity'=>1.00,  'tax'=>10],
-      ['unitPriceWithoutTax'=>8.90,  'quantity'=>1.75,  'tax'=>10],
-      ['unitPriceWithoutTax'=>6.90,  'quantity'=>2.65,  'tax'=>10],
-      ['unitPriceWithoutTax'=>5.90,  'quantity'=>1.80,  'tax'=>10],
-      ['unitPriceWithoutTax'=>8.90,  'quantity'=>1.95,  'tax'=>10],
-      ['unitPriceWithoutTax'=>3.00,  'quantity'=>11.30, 'tax'=>10],
-      ['unitPriceWithoutTax'=>5.90,  'quantity'=>46.13, 'tax'=>10],
-      ['unitPriceWithoutTax'=>37.76, 'quantity'=>1,     'tax'=>21],
-      ['unitPriceWithoutTax'=>13.40, 'quantity'=>2,     'tax'=>21],
-      ['unitPriceWithoutTax'=>5.50,  'quantity'=>1,     'tax'=>21]
+      ['unitPriceWithoutTax'=>16.90,  'quantity'=>3.40,  'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>5.90,   'quantity'=>1.20,  'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>8.90,   'quantity'=>1.00,  'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>8.90,   'quantity'=>1.75,  'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>6.90,   'quantity'=>2.65,  'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>5.90,   'quantity'=>1.80,  'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>8.90,   'quantity'=>1.95,  'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>3.00,   'quantity'=>11.30, 'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>5.90,   'quantity'=>46.13, 'tax'=>10, 'discount'=>0],
+      ['unitPriceWithoutTax'=>37.76,  'quantity'=>1,     'tax'=>21, 'discount'=>0],
+      ['unitPriceWithoutTax'=>13.40,  'quantity'=>2,     'tax'=>21, 'discount'=>0],
+      ['unitPriceWithoutTax'=>5.50,   'quantity'=>1,     'tax'=>21, 'discount'=>0],
+      ['unitPriceWithoutTax'=>849.15, 'quantity'=>3.90,  'tax'=>21, 'discount'=>40],
+      ['unitPriceWithoutTax'=>12.35,  'quantity'=>2.50,  'tax'=>10, 'discount'=>15]
     ];
     foreach ($items as $i=>$item) {
       $fac->addItem(new FacturaeItem([
@@ -35,6 +37,12 @@ final class PrecisionTest extends AbstractTest {
         "quantity" => $item['quantity'],
         "taxes" => [
           Facturae::TAX_IVA => $item['tax']
+        ],
+        "discounts" => [
+          [
+            "reason" => "Descuento",
+            "rate" => $item['discount']
+          ]
         ]
       ]));
     }
@@ -51,6 +59,17 @@ final class PrecisionTest extends AbstractTest {
     $actualTotal = floatval($beforeTaxes + $taxOutputs - $taxesWithheld);
     $this->assertEqualsWithDelta($actualTotal, $invoiceTotal, 0.000000001, 'Incorrect invoice totals element');
 
+    // Validate <InvoiceLine /> items
+    if ($precision === Facturae::PRECISION_LINE) {
+      foreach ($invoiceXml->Items->InvoiceLine as $line) {
+        $expectedGross = (float) $line->TotalCost;
+        foreach ($line->DiscountsAndRebates->Discount as $discount) {
+          $expectedGross -= (float) $discount->DiscountAmount;
+        }
+        $this->assertEqualsWithDelta($expectedGross, (float) $line->GrossAmount, 0.000000001, 'Incorrect line gross amount');
+      }
+    }
+
     // Calculate expected invoice totals
     $expectedTotal = 0;
     $expectedTaxes = [];
@@ -62,7 +81,9 @@ final class PrecisionTest extends AbstractTest {
           "amount" => 0
         ];
       }
-      $taxableBase = round($item['unitPriceWithoutTax'] * $item['quantity'], $decimals);
+      $totalCost = round($item['unitPriceWithoutTax'] * $item['quantity'], $decimals);
+      $discount = round($totalCost * ($item['discount']/100), $decimals);
+      $taxableBase = round($totalCost - $discount, $decimals);
       $taxAmount = round($taxableBase * ($item['tax']/100), $decimals);
       $expectedTotal += $taxableBase + $taxAmount;
       $expectedTaxes[$item['tax']]['base'] += $taxableBase;
@@ -97,7 +118,7 @@ final class PrecisionTest extends AbstractTest {
    * Test line precision
    */
   public function testLinePrecision() {
-    foreach ([Facturae::SCHEMA_3_2, Facturae::SCHEMA_3_2_1] as $schema) {
+    foreach ([Facturae::SCHEMA_3_2, Facturae::SCHEMA_3_2_1, Facturae::SCHEMA_3_2_2] as $schema) {
       $this->runTestWithParams($schema, Facturae::PRECISION_LINE);
     }
   }
@@ -107,7 +128,7 @@ final class PrecisionTest extends AbstractTest {
    * Test invoice precision
    */
   public function testInvoicePrecision() {
-    foreach ([Facturae::SCHEMA_3_2_1] as $schema) {
+    foreach ([Facturae::SCHEMA_3_2, Facturae::SCHEMA_3_2_1, Facturae::SCHEMA_3_2_2] as $schema) {
       $this->runTestWithParams($schema, Facturae::PRECISION_INVOICE);
     }
   }
