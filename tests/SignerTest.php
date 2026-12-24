@@ -97,4 +97,13 @@ final class SignerTest extends AbstractTest {
     $this->assertStringContainsString('</xades:SignatureTimeStamp>', $timestampedXml);
   }
 
+
+  public function testCanSetSignerRole() {
+    $signer = $this->getSigner();
+    $signer->setSignerRole(FacturaeSigner::ROLE_THIRD_PARTY);
+    $xml = $this->getBaseInvoice()->export();
+    $signedXml = $signer->sign($xml);
+    $this->assertStringContainsString('<xades:ClaimedRole>tercero</xades:ClaimedRole>', $signedXml);
+  }
+
 }

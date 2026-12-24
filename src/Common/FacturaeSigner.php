@@ -13,6 +13,9 @@ final class FacturaeSigner {
   const SIGN_POLICY_NAME = 'Política de Firma FacturaE v3.1';
   const SIGN_POLICY_URL = 'http://www.facturae.es/politica_de_firma_formato_facturae/politica_de_firma_formato_facturae_v3_1.pdf';
   const SIGN_POLICY_DIGEST = 'Ohixl6upD6av8N7pEvDABhEL6hM=';
+  const ROLE_SUPPLIER = 'emisor';
+  const ROLE_CUSTOMER = 'receptor';
+  const ROLE_THIRD_PARTY = 'tercero';
 
   use KeyPairReaderTrait;
 
@@ -24,6 +27,8 @@ final class FacturaeSigner {
   private $tsaUsername = null;
   /** @var string|null */
   private $tsaPassword = null;
+  /** @var string */
+  private $signerRole = self::ROLE_SUPPLIER;
 
   /** @var string */
   public $signatureId;
@@ -87,6 +92,17 @@ final class FacturaeSigner {
    */
   public function canSign() {
     return !empty($this->publicChain) && !empty($this->privateKey);
+  }
+
+
+  /**
+   * Set signer role
+   * @param  self::ROLE_* $signerRole Signer role
+   * @return self                     This instance
+   */
+  public function setSignerRole($signerRole) {
+    $this->signerRole = $signerRole;
+    return $this;
   }
 
 
@@ -186,7 +202,7 @@ final class FacturaeSigner {
         '</xades:SignaturePolicyIdentifier>' .
         '<xades:SignerRole>' .
           '<xades:ClaimedRoles>' .
-            '<xades:ClaimedRole>emisor</xades:ClaimedRole>' .
+            '<xades:ClaimedRole>' . XmlTools::escape($this->signerRole) . '</xades:ClaimedRole>' .
           '</xades:ClaimedRoles>' .
         '</xades:SignerRole>' .
       '</xades:SignedSignatureProperties>' .
