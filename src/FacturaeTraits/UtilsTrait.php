@@ -42,7 +42,8 @@ trait UtilsTrait {
     $decimals = isset($decimals[$field]) ? $decimals[$field] : $decimals[''];
 
     // Pad value
-    $res = number_format($val, $decimals['max'], '.', '');
+    $res = round($val, 8); // To remove floating point noise (see https://github.com/josemmo/Facturae-PHP/issues/220)
+    $res = number_format($res, $decimals['max'], '.', '');
     for ($i=0; $i<$decimals['max']-$decimals['min']; $i++) {
       if (substr($res, -1) !== "0") break;
       $res = substr($res, 0, -1);

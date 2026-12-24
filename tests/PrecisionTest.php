@@ -132,4 +132,29 @@ final class PrecisionTest extends AbstractTest {
       $this->runTestWithParams($schema, Facturae::PRECISION_INVOICE);
     }
   }
+
+
+  /**
+   * Test half cent rounding
+   */
+  public function testHalfCentRounding() {
+    $fac = $this->getBaseInvoice();
+    $fac->setPrecision(Facturae::PRECISION_INVOICE);
+    $fac->addItem(new FacturaeItem([
+      "name" => "Línea de producto #1",
+      "unitPriceWithoutTax" => 1.00,
+      "taxes" => [Facturae::TAX_IVA => 21]
+    ]));
+    $fac->addItem(new FacturaeItem([
+      "name" => "Línea de producto #2",
+      "unitPriceWithoutTax" => 8.50,
+      "taxes" => [Facturae::TAX_IVA => 21]
+    ]));
+
+    $invoiceXml = new \SimpleXMLElement($fac->export());
+    $invoiceXml = $invoiceXml->Invoices->Invoice[0];
+    $this->assertEquals('2.00', (string) $invoiceXml->TaxesOutputs->Tax->TaxAmount->TotalAmount);
+    $this->assertEquals('2.00', (string) $invoiceXml->InvoiceTotals->TotalTaxOutputs);
+    $this->assertEquals('11.50', (string) $invoiceXml->InvoiceTotals->InvoiceTotal);
+  }
 }
