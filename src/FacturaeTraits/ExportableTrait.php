@@ -58,7 +58,7 @@ trait ExportableTrait {
       $xml .= '<ThirdParty>' . $this->parties['thirdParty']->getXML(false) . '</ThirdParty>';
     }
     $xml .= '<Batch>' .
-              '<BatchIdentifier>' . $batchIdentifier . '</BatchIdentifier>' .
+              '<BatchIdentifier>' . XmlTools::escape($batchIdentifier) . '</BatchIdentifier>' .
               '<InvoicesCount>1</InvoicesCount>' .
               '<TotalInvoicesAmount>' .
                 '<TotalAmount>' . $this->pad($totals['invoiceAmount'], 'InvoiceTotal') . '</TotalAmount>' .

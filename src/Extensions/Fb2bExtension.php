@@ -1,6 +1,7 @@
 <?php
 namespace josemmo\Facturae\Extensions;
 
+use josemmo\Facturae\Common\XmlTools;
 use josemmo\Facturae\FacturaeCentre;
 
 class Fb2bExtension extends FacturaeExtension {
@@ -63,9 +64,9 @@ class Fb2bExtension extends FacturaeExtension {
     if (count($centres) == 0) return "";
     $res = '<administrativeCentres>';
     foreach ($centres as $centre) {
-      $res .= '<centre><code>' . $centre->code . '</code>';
-      if (!empty($centre->name)) $res .= '<name>' . $centre->name . '</name>';
-      $res .= '<role>' . $centre->role . '</role></centre>';
+      $res .= '<centre><code>' . XmlTools::escape($centre->code) . '</code>';
+      if (!empty($centre->name)) $res .= '<name>' . XmlTools::escape($centre->name) . '</name>';
+      $res .= '<role>' . XmlTools::escape($centre->role) . '</role></centre>';
     }
     $res .= '</administrativeCentres>';
     return $res;
@@ -82,9 +83,9 @@ class Fb2bExtension extends FacturaeExtension {
     // Add public sector information
     if (!empty($this->publicSectorInfo['code'])) {
       $res .= '<publicSectorInformation>';
-      $res .= '<publicOrganismCode>' . $this->publicSectorInfo['code'] . '</publicOrganismCode>';
+      $res .= '<publicOrganismCode>' . XmlTools::escape($this->publicSectorInfo['code']) . '</publicOrganismCode>';
       if (!empty($this->publicSectorInfo['contractReference'])) {
-        $res .= '<contractReference>' . $this->publicSectorInfo['contractReference'] . '</contractReference>';
+        $res .= '<contractReference>' . XmlTools::escape($this->publicSectorInfo['contractReference']) . '</contractReference>';
       }
       $res .= '</publicSectorInformation>';
     }
@@ -92,9 +93,9 @@ class Fb2bExtension extends FacturaeExtension {
     // Add buyers
     $res .= '<buyerCentres>';
     $res .= '<receiverAdministrativeCentre>';
-    $res .= '<code>' . $this->receiver->code . '</code>';
+    $res .= '<code>' . XmlTools::escape($this->receiver->code) . '</code>';
     if (!empty($this->receiver->name)) {
-      $res .= '<name>' . $this->receiver->name . '</name>';
+      $res .= '<name>' . XmlTools::escape($this->receiver->name) . '</name>';
     }
     $res .= '</receiverAdministrativeCentre>';
     $res .= $this->centresToXml($this->buyerCentres);
