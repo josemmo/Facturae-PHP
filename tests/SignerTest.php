@@ -106,4 +106,34 @@ final class SignerTest extends AbstractTest {
     $this->assertStringContainsString('<xades:ClaimedRole>tercero</xades:ClaimedRole>', $signedXml);
   }
 
+
+  public function testEscapesIssuerDistinguishedName() {
+    $key = openssl_pkey_new([
+      'private_key_bits' => 2048,
+      'private_key_type' => OPENSSL_KEYTYPE_RSA
+    ]);
+    $csr = openssl_csr_new([
+      'countryName' => 'ES',
+      'organizationName' => 'Trust & Sign <CA>',
+      'commonName' => 'AC Pruebas & Test'
+    ], $key, ['digest_alg' => 'sha256']);
+    $x509 = openssl_csr_sign($csr, null, $key, 1, ['digest_alg' => 'sha256']);
+    openssl_x509_export($x509, $certPem);
+    openssl_pkey_export($key, $keyPem);
+
+    $signer = new FacturaeSigner();
+    $signer->addCertificate($certPem);
+    $signer->setPrivateKey($keyPem);
+
+    $xml = $this->getBaseInvoice()->export();
+    $signedXml = $signer->sign($xml);
+
+    $parsed = new \SimpleXMLElement($signedXml);
+    $parsed->registerXPathNamespace('ds', FacturaeSigner::XMLNS_DS);
+    $issuerNodes = $parsed->xpath('//ds:X509IssuerName');
+    $this->assertCount(1, $issuerNodes);
+    $this->assertStringContainsString('O=Trust & Sign <CA>', (string) $issuerNodes[0]);
+    $this->assertStringContainsString('CN=AC Pruebas & Test', (string) $issuerNodes[0]);
+  }
+
 }

@@ -26,15 +26,15 @@ trait Faceb2bTrait {
 
     $req .= '<invoiceFile>' .
         '<content>' . XmlTools::toBase64($invoice->getData()) . '</content>' .
-        '<name>' . $invoice->getFilename() . '</name>' .
+        '<name>' . XmlTools::escape($invoice->getFilename()) . '</name>' .
         '<mime>text/xml</mime>' . // Mandatory MIME type
       '</invoiceFile>';
 
     if (!is_null($attachment)) {
       $req .= '<attachmentFile>' .
           '<content>' . XmlTools::toBase64($attachment->getData()) . '</content>' .
-          '<name>' . $attachment->getFilename() . '</name>' .
-          '<mime>' . $attachment->getMimeType() . '</mime>' .
+          '<name>' . XmlTools::escape($attachment->getFilename()) . '</name>' .
+          '<mime>' . XmlTools::escape($attachment->getMimeType()) . '</mime>' .
         '</attachmentFile>';
     }
 
@@ -50,7 +50,7 @@ trait Faceb2bTrait {
    */
   public function getInvoiceDetails($regId) {
     return $this->request('<web:GetInvoiceDetails><request>' .
-      '<registryNumber>' . $regId . '</registryNumber>' .
+      '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>' .
       '</request></web:GetInvoiceDetails>');
   }
 
@@ -64,10 +64,10 @@ trait Faceb2bTrait {
    */
   public function requestInvoiceCancellation($regId, $reason, $comment=null) {
     $req = '<web:RequestInvoiceCancellation><request>';
-    $req .= '<registryNumber>' . $regId . '</registryNumber>';
-    $req .= '<reason>' . $reason . '</reason>';
+    $req .= '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>';
+    $req .= '<reason>' . XmlTools::escape($reason) . '</reason>';
     if (!is_null($comment)) {
-      $req .= '<comment>' . $comment . '</comment>';
+      $req .= '<comment>' . XmlTools::escape($comment) . '</comment>';
     }
     $req .= '</request></web:RequestInvoiceCancellation>';
     return $this->request($req);
@@ -82,7 +82,7 @@ trait Faceb2bTrait {
   public function getRegisteredInvoices($receivingUnit=null) {
     $req = '<web:GetRegisteredInvoices><request>';
     if (!is_null($receivingUnit)) {
-      $req .= '<receivingUnit>' . $receivingUnit . '</receivingUnit>';
+      $req .= '<receivingUnit>' . XmlTools::escape($receivingUnit) . '</receivingUnit>';
     }
     $req .= '</request></web:GetRegisteredInvoices>';
     return $this->request($req);
@@ -107,7 +107,7 @@ trait Faceb2bTrait {
    */
   public function downloadInvoice($regId, $validate=true) {
     $req = '<web:DownloadInvoice><request>';
-    $req .= '<registryNumber>' . $regId . '</registryNumber>';
+    $req .= '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>';
     if ($validate) {
       $req .= '<signatureValidationMode>validate</signatureValidationMode>';
     }
@@ -123,7 +123,7 @@ trait Faceb2bTrait {
    */
   public function confirmInvoiceDownload($regId) {
     return $this->request('<web:ConfirmInvoiceDownload><request>' .
-      '<registryNumber>' . $regId . '</registryNumber>' .
+      '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>' .
       '</request></web:ConfirmInvoiceDownload>');
   }
 
@@ -137,10 +137,10 @@ trait Faceb2bTrait {
    */
   public function rejectInvoice($regId, $reason, $comment=null) {
     $req = '<web:RejectInvoice><request>';
-    $req .= '<registryNumber>' . $regId . '</registryNumber>';
-    $req .= '<reason>' . $reason . '</reason>';
+    $req .= '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>';
+    $req .= '<reason>' . XmlTools::escape($reason) . '</reason>';
     if (!is_null($comment)) {
-      $req .= '<comment>' . $comment . '</comment>';
+      $req .= '<comment>' . XmlTools::escape($comment) . '</comment>';
     }
     $req .= '</request></web:RejectInvoice>';
     return $this->request($req);
@@ -154,7 +154,7 @@ trait Faceb2bTrait {
    */
   public function markInvoiceAsPaid($regId) {
     return $this->request('<web:MarkInvoiceAsPaid><request>' .
-      '<registryNumber>' . $regId . '</registryNumber>' .
+      '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>' .
       '</request></web:MarkInvoiceAsPaid>');
   }
 
@@ -166,7 +166,7 @@ trait Faceb2bTrait {
    */
   public function acceptInvoiceCancellation($regId) {
     return $this->request('<web:AcceptInvoiceCancellation><request>' .
-      '<registryNumber>' . $regId . '</registryNumber>' .
+      '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>' .
       '</request></web:AcceptInvoiceCancellation>');
   }
 
@@ -179,8 +179,8 @@ trait Faceb2bTrait {
    */
   public function rejectInvoiceCancellation($regId, $comment) {
     return $this->request('<web:RejectInvoiceCancellation><request>' .
-      '<registryNumber>' . $regId . '</registryNumber>' .
-      '<comment>' . $comment . '</comment>' .
+      '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>' .
+      '<comment>' . XmlTools::escape($comment) . '</comment>' .
       '</request></web:RejectInvoiceCancellation>');
   }
 
@@ -193,11 +193,11 @@ trait Faceb2bTrait {
    */
   public function validateInvoiceSignature($regId, $invoice) {
     $req = '<web:ValidateInvoiceSignature><request>';
-    $req .= '<registryNumber>' . $regId . '</registryNumber>';
+    $req .= '<registryNumber>' . XmlTools::escape($regId) . '</registryNumber>';
     $req .= '<invoiceFile>' .
         '<content>' . XmlTools::toBase64($invoice->getData()) . '</content>' .
-        '<name>' . $invoice->getFilename() . '</name>' .
-        '<mime>' . $invoice->getMimeType() . '</mime>' .
+        '<name>' . XmlTools::escape($invoice->getFilename()) . '</name>' .
+        '<mime>' . XmlTools::escape($invoice->getMimeType()) . '</mime>' .
       '</invoiceFile>';
     $req .= '</request></web:ValidateInvoiceSignature>';
     return $this->request($req);
@@ -211,7 +211,7 @@ trait Faceb2bTrait {
    */
   public function getCodes($type="") {
     return $this->request('<web:GetCodes><request>' .
-      '<codeType>' . $type . '</codeType>' .
+      '<codeType>' . XmlTools::escape($type) . '</codeType>' .
       '</request></web:GetCodes>');
   }
 }
