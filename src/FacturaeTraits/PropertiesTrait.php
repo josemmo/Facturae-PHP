@@ -943,6 +943,7 @@ trait PropertiesTrait {
         $rate = $item['rate'];
         $amount = $totals['totalOutstandingAmount'] * ($rate / 100);
       }
+      $amount = $this->pad($amount, 'Withholding/Amount'); // Total must match the sum of the exported amounts
       $totals['withholdings'][] = [
         "reason" => $item['reason'],
         "rate" => $rate,

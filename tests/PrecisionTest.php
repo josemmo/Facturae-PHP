@@ -157,4 +157,39 @@ final class PrecisionTest extends AbstractTest {
     $this->assertEquals('2.00', (string) $invoiceXml->InvoiceTotals->TotalTaxOutputs);
     $this->assertEquals('11.50', (string) $invoiceXml->InvoiceTotals->InvoiceTotal);
   }
+
+
+  /**
+   * Test withholding rounding
+   */
+  public function testWithholdingRounding() {
+    $cases = [
+      // [unit price, withholding value, is percentage, expected withheld amount, expected executable amount]
+      [100.10, 5, true, '5.01', '95.09'],
+      [-100.10, 5, true, '-5.01', '-95.09'],
+      [100.10, 5.005, false, '5.01', '95.09'],
+      [100.00, 5, true, '5.00', '95.00']
+    ];
+    foreach ([Facturae::SCHEMA_3_2, Facturae::SCHEMA_3_2_1, Facturae::SCHEMA_3_2_2] as $schema) {
+      foreach ([Facturae::PRECISION_LINE, Facturae::PRECISION_INVOICE] as $precision) {
+        foreach ($cases as $case) {
+          $fac = $this->getBaseInvoice($schema);
+          $fac->setPrecision($precision);
+          $fac->addItem(new FacturaeItem([
+            "name" => "Línea de producto",
+            "unitPriceWithoutTax" => $case[0],
+            "taxes" => [Facturae::TAX_IVA => 0]
+          ]));
+          $fac->addWithholding('Retención de garantía', $case[1], $case[2]);
+
+          $invoiceXml = new \SimpleXMLElement($fac->export());
+          $batchXml = $invoiceXml->FileHeader->Batch;
+          $totalsXml = $invoiceXml->Invoices->Invoice[0]->InvoiceTotals;
+          $this->assertEquals($case[3], (string) $totalsXml->AmountsWithheld->WithholdingAmount);
+          $this->assertEquals($case[4], (string) $totalsXml->TotalExecutableAmount);
+          $this->assertEquals($case[4], (string) $batchXml->TotalExecutableAmount->TotalAmount);
+        }
+      }
+    }
+  }
 }
