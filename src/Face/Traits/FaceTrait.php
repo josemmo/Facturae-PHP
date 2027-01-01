@@ -43,7 +43,7 @@ trait FaceTrait {
   public function getUnits($code=null) {
     if (is_null($code)) return $this->request('<web:consultarUnidades></web:consultarUnidades>');
     return $this->request('<web:consultarUnidadesPorAdministracion>' .
-      '<codigoDir>' . $code . '</codigoDir>' .
+      '<codigoDir>' . XmlTools::escape($code) . '</codigoDir>' .
       '</web:consultarUnidadesPorAdministracion>');
   }
 
@@ -56,7 +56,7 @@ trait FaceTrait {
   public function getNifs($code=null) {
     if (is_null($code)) return $this->request('<web:consultarNIFs></web:consultarNIFs>');
     return $this->request('<web:consultarNIFsPorAdministracion>' .
-      '<codigoDir>' . $code . '</codigoDir>' .
+      '<codigoDir>' . XmlTools::escape($code) . '</codigoDir>' .
       '</web:consultarNIFsPorAdministracion>');
   }
 
@@ -69,11 +69,11 @@ trait FaceTrait {
   public function getInvoices($regId) {
     if (is_string($regId)) {
       return $this->request('<web:consultarFactura>' .
-        '<numeroRegistro>' . $regId . '</numeroRegistro>' .
+        '<numeroRegistro>' . XmlTools::escape($regId) . '</numeroRegistro>' .
         '</web:consultarFactura>');
     }
     $req = '<web:consultarListadoFacturas><request>';
-    foreach ($regId as $id) $req .= '<numeroRegistro>' . $id . '</numeroRegistro>';
+    foreach ($regId as $id) $req .= '<numeroRegistro>' . XmlTools::escape($id) . '</numeroRegistro>';
     $req .= '</request></web:consultarListadoFacturas>';
     return $this->request($req);
   }
@@ -88,18 +88,18 @@ trait FaceTrait {
    */
   public function sendInvoice($email, $invoice, $attachments=array()) {
     $req = '<web:enviarFactura><request>';
-    $req .= '<correo>' . $email . '</correo>';
+    $req .= '<correo>' . XmlTools::escape($email) . '</correo>';
     $req .= '<factura>' .
         '<factura>' . XmlTools::toBase64($invoice->getData()) . '</factura>' .
-        '<nombre>' . $invoice->getFilename() . '</nombre>' .
+        '<nombre>' . XmlTools::escape($invoice->getFilename()) . '</nombre>' .
         '<mime>application/xml</mime>' . // Mandatory MIME type
       '</factura>';
     $req .= '<anexos>';
     foreach ($attachments as $file) {
       $req .= '<anexo>' .
           '<anexo>' . XmlTools::toBase64($file->getData()) . '</anexo>' .
-          '<nombre>' . $file->getFilename() . '</nombre>' .
-          '<mime>' . $file->getMimeType() . '</mime>' .
+          '<nombre>' . XmlTools::escape($file->getFilename()) . '</nombre>' .
+          '<mime>' . XmlTools::escape($file->getMimeType()) . '</mime>' .
         '</anexo>';
     }
     $req .= '</anexos>';
@@ -116,8 +116,8 @@ trait FaceTrait {
    */
   public function cancelInvoice($regId, $reason) {
     return $this->request('<web:anularFactura>' .
-      '<numeroRegistro>' . $regId . '</numeroRegistro>' .
-      '<motivo>' . $reason . '</motivo>' .
+      '<numeroRegistro>' . XmlTools::escape($regId) . '</numeroRegistro>' .
+      '<motivo>' . XmlTools::escape($reason) . '</motivo>' .
       '</web:anularFactura>');
   }
 }

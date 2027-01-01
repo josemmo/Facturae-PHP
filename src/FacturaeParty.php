@@ -139,8 +139,8 @@ class FacturaeParty {
       $xml .= '<AdministrativeCentres>';
       foreach ($this->centres as $centre) {
         $xml .= '<AdministrativeCentre>';
-        $xml .= '<CentreCode>' . $centre->code . '</CentreCode>';
-        $xml .= '<RoleTypeCode>' . $centre->role . '</RoleTypeCode>';
+        $xml .= '<CentreCode>' . XmlTools::escape($centre->code) . '</CentreCode>';
+        $xml .= '<RoleTypeCode>' . XmlTools::escape($centre->role) . '</RoleTypeCode>';
         $xml .= '<Name>' . XmlTools::escape($centre->name) . '</Name>';
         if (!is_null($centre->firstSurname)) {
           $xml .= '<FirstSurname>' . XmlTools::escape($centre->firstSurname) . '</FirstSurname>';
@@ -161,7 +161,7 @@ class FacturaeParty {
         if ($addressTarget->countryCode === "ESP") {
           $xml .= '<AddressInSpain>' .
             '<Address>' . XmlTools::escape($addressTarget->address) . '</Address>' .
-            '<PostCode>' . $addressTarget->postCode . '</PostCode>' .
+            '<PostCode>' . XmlTools::escape($addressTarget->postCode) . '</PostCode>' .
             '<Town>' . XmlTools::escape($addressTarget->town) . '</Town>' .
             '<Province>' . XmlTools::escape($addressTarget->province) . '</Province>' .
             '<CountryCode>' . $addressTarget->countryCode . '</CountryCode>' .
@@ -169,9 +169,9 @@ class FacturaeParty {
         } else {
           $xml .= '<OverseasAddress>' .
             '<Address>' . XmlTools::escape($addressTarget->address) . '</Address>' .
-            '<PostCodeAndTown>' . $addressTarget->postCode . ' ' . XmlTools::escape($addressTarget->town) . '</PostCodeAndTown>' .
+            '<PostCodeAndTown>' . XmlTools::escape($addressTarget->postCode . ' ' . $addressTarget->town) . '</PostCodeAndTown>' .
             '<Province>' . XmlTools::escape($addressTarget->province) . '</Province>' .
-            '<CountryCode>' . $addressTarget->countryCode . '</CountryCode>' .
+            '<CountryCode>' . XmlTools::escape($addressTarget->countryCode) . '</CountryCode>' .
             '</OverseasAddress>';
         }
 
@@ -202,7 +202,7 @@ class FacturaeParty {
         $xml .= '<RegistrationData>';
         foreach ($nonEmptyFields as $fieldName) {
           $tag = ucfirst($fieldName);
-          $xml .= "<$tag>" . $this->{$fieldName} . "</$tag>";
+          $xml .= "<$tag>" . XmlTools::escape($this->{$fieldName}) . "</$tag>";
         }
         $xml .= '</RegistrationData>';
       }
@@ -219,7 +219,7 @@ class FacturaeParty {
     if ($this->countryCode === "ESP") {
       $xml .= '<AddressInSpain>' .
         '<Address>' . XmlTools::escape($this->address) . '</Address>' .
-        '<PostCode>' . $this->postCode . '</PostCode>' .
+        '<PostCode>' . XmlTools::escape($this->postCode) . '</PostCode>' .
         '<Town>' . XmlTools::escape($this->town) . '</Town>' .
         '<Province>' . XmlTools::escape($this->province) . '</Province>' .
         '<CountryCode>' . $this->countryCode . '</CountryCode>' .
@@ -227,9 +227,9 @@ class FacturaeParty {
     } else {
       $xml .= '<OverseasAddress>' .
         '<Address>' . XmlTools::escape($this->address) . '</Address>' .
-        '<PostCodeAndTown>' . $this->postCode . ' ' . XmlTools::escape($this->town) . '</PostCodeAndTown>' .
+        '<PostCodeAndTown>' . XmlTools::escape($this->postCode . ' ' . $this->town) . '</PostCodeAndTown>' .
         '<Province>' . XmlTools::escape($this->province) . '</Province>' .
-        '<CountryCode>' . $this->countryCode . '</CountryCode>' .
+        '<CountryCode>' . XmlTools::escape($this->countryCode) . '</CountryCode>' .
         '</OverseasAddress>';
     }
     // Add contact details

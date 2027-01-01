@@ -183,7 +183,7 @@ final class FacturaeSigner {
               '<ds:DigestValue>' . XmlTools::getCertDigest($this->publicChain[0]) . '</ds:DigestValue>' .
             '</xades:CertDigest>' .
             '<xades:IssuerSerial>' .
-              '<ds:X509IssuerName>' . XmlTools::getCertDistinguishedName($certData['issuer']) . '</ds:X509IssuerName>' .
+              '<ds:X509IssuerName>' . XmlTools::escape(XmlTools::getCertDistinguishedName($certData['issuer'])) . '</ds:X509IssuerName>' .
               '<ds:X509SerialNumber>' . $certData['serialNumber'] . '</ds:X509SerialNumber>' .
             '</xades:IssuerSerial>' .
           '</xades:Cert>' .
